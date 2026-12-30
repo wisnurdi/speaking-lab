@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pelacak Latihan Public Speaking 30 Hari</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out; }
+    .day-check:checked + label .check-box {
+      background-color: #0d9488;
+      border-color: #0d9488;
+    }
+    .day-check:checked + label .check-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .toast-enter {
+      animation: fadeIn 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="mic" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Speaking Lab 30 Hari</h1>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block">Pelacak latihan vokal, presentasi, rapat, seminar &amp; konten</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-export" type="button" title="Ekspor Progres (JSON)"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Ekspor</span>
+        </button>
+        <button id="btn-import-trigger" type="button" title="Impor Progres (JSON)"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Impor</span>
+        </button>
+        <input id="file-import" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btn-reset" type="button" title="Reset Progres"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Stats & Progress Hero -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="space-y-2 flex-1">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-100">
+              Target 15–20 Menit / Hari
+            </span>
+            <span id="badge-status" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+              Siap Mulai
+            </span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Progres Latihan Kamu: <span id="stat-percent" class="text-teal-600">0%</span>
+          </h2>
+          <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+            <div id="progress-bar" class="bg-gradient-to-r from-teal-500 to-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <p id="stat-subtitle" class="text-xs sm:text-sm text-slate-500">
+            Progres tersimpan otomatis di browser perangkat ini. Gunakan tombol Ekspor untuk mencadangkan.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-slate-50 border border-slate-200/60 rounded-xl px-3.5 py-3 text-center min-w-[84px]">
+            <div class="text-lg sm:text-2xl font-extrabold text-slate-900" id="stat-completed">0/30</div>
+            <div class="text-[11px] font-medium text-slate-500 mt-0.5">Hari Selesai</div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200/60 rounded-xl px-3.5 py-3 text-center min-w-[84px]">
+            <div class="text-lg sm:text-2xl font-extrabold text-amber-600 flex items-center justify-center gap-1">
+              <span id="stat-streak">0</span>
+              <i data-lucide="flame" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </div>
+            <div class="text-[11px] font-medium text-amber-700/80 mt-0.5">Streak</div>
+          </div>
+          <div class="bg-teal-50/70 border border-teal-200/60 rounded-xl px-3.5 py-3 text-center min-w-[84px]">
+            <div class="text-lg sm:text-2xl font-extrabold text-teal-700" id="stat-minutes">0</div>
+            <div class="text-[11px] font-medium text-teal-700/80 mt-0.5">Menit Total</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Timer Strip -->
+      <div class="mt-5 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <i data-lucide="timer" class="w-4 h-4 text-teal-600"></i>
+            <span>Timer Latihan</span>
+          </div>
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+            <button type="button" data-timer-preset="60" class="timer-preset px-2 py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">1 mnt</button>
+            <button type="button" data-timer-preset="180" class="timer-preset px-2 py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">3 mnt</button>
+            <button type="button" data-timer-preset="300" class="timer-preset px-2 py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">5 mnt</button>
+            <button type="button" data-timer-preset="900" class="timer-preset px-2 py-1 text-[11px] font-medium rounded-md bg-white text-teal-700 shadow-sm transition">15 mnt</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span id="timer-display" class="font-mono text-xl font-bold text-slate-900 tracking-wider bg-slate-50 border border-slate-200 px-3 py-1 rounded-lg min-w-[82px] text-center">15:00</span>
+          <button id="btn-timer-toggle" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition shadow-sm">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span id="timer-toggle-label">Mulai</span>
+          </button>
+          <button id="btn-timer-reset" type="button" title="Reset Timer"
+            class="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-sound-toggle" type="button" title="Suara Alarm Timer"
+            class="p-2 text-teal-600 hover:bg-teal-50 rounded-lg transition">
+            <i data-lucide="volume-2" class="w-4 h-4" id="sound-icon"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 bg-slate-200/60 p-1 rounded-xl w-full sm:w-fit overflow-x-auto no-scrollbar" aria-label="Navigasi Utama">
+      <button type="button" data-main-tab="tracker"
+        class="main-tab flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+        <i data-lucide="check-square" class="w-4 h-4 text-teal-600"></i>
+        Checklist 30 Hari
+      </button>
+      <button type="button" data-main-tab="guide"
+        class="main-tab flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+        Panduan 5 Situasi
+      </button>
+      <button type="button" data-main-tab="resources"
+        class="main-tab flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+        <i data-lucide="play-circle" class="w-4 h-4"></i>
+        Video &amp; Literatur
+      </button>
+    </nav>
+
+    <!-- TAB 1: TRACKER -->
+    <section id="panel-tracker" class="space-y-4 animate-fade-in">
+      <!-- Filter & Search Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+          <button type="button" data-week-filter="all" class="week-filter whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition">Semua (30)</button>
+          <button type="button" data-week-filter="1" class="week-filter whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Minggu 1: Vokal</button>
+          <button type="button" data-week-filter="2" class="week-filter whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Minggu 2: Tempo</button>
+          <button type="button" data-week-filter="3" class="week-filter whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Minggu 3: Kerja</button>
+          <button type="button" data-week-filter="4" class="week-filter whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Minggu 4: Kamera</button>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer shrink-0 select-none">
+          <input id="toggle-hide-done" type="checkbox" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+          <span>Sembunyikan yang selesai</span>
+        </label>
+      </div>
+
+      <!-- Weekly Mini Progress Summary -->
+      <div id="week-summary-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+
+      <!-- Checklist Cards -->
+      <div id="days-container" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 2: GUIDE (5 SITUASI & EVALUASI) -->
+    <section id="panel-guide" class="hidden space-y-5 animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Peta Cepat 5 Situasi Bicara</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Gunakan kerangka yang sesuai agar alur bicaramu selalu runtut dan tidak melebar.</p>
+        </div>
+
+        <div class="grid gap-3 md:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm text-slate-900">Presentasi Kantor</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">PREP</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed"><strong>Fokus:</strong> Ringkas, berbasis data, memudahkan keputusan.<br/><strong>Pola:</strong> <em>Point</em> (inti pesan) → <em>Reason</em> (alasan) → <em>Example</em> (data/contoh) → <em>Point</em> (tegaskan ulang).</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm text-slate-900">Seminar / Materi</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">Hook–3–CTA</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed"><strong>Fokus:</strong> Alur runtut dan menjaga perhatian audiens.<br/><strong>Pola:</strong> Pembuka kuat (pertanyaan/cerita) → 3 poin utama → <em>Call to Action</em> penutup.</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm text-slate-900">Memimpin Rapat</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Agenda–PIC</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed"><strong>Fokus:</strong> Kendali waktu, tegas, tetap inklusif.<br/><strong>Pola:</strong> Agenda jelas → poin keputusan → kunci <em>PIC &amp; deadline</em> di akhir rapat.</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm text-slate-900">Motivasi / Inspirasi</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Storytelling</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed"><strong>Fokus:</strong> Emosi, jeda dramatis, resonansi suara.<br/><strong>Pola:</strong> Masalah → cerita pengalaman nyata → pesan/hikmah penutup.</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 space-y-1.5 md:col-span-2">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm text-slate-900">Konten Video (Reels / TikTok / Shorts)</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">3 Detik Pertama</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed"><strong>Fokus:</strong> Langsung masuk ke inti, tatap lensa kamera, ekspresif dan natural.<br/><strong>Pola:</strong> <em>Hook</em> (3 detik pertama) → 1 isi singkat &amp; padat → penutup atau ajakan diskusi.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Self-Evaluation Checklist -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Ceklis Evaluasi Rekaman Sendiri</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Review rekamanmu dua kali: pertama <strong>audio saja</strong>, kedua <strong>tanpa suara (mute)</strong>.</p>
+          </div>
+          <button id="btn-clear-eval" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 self-start sm:self-auto">
+            Bersihkan Ceklis
+          </button>
+        </div>
+        <div id="eval-checklist" class="grid gap-2.5 sm:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RESOURCES -->
+    <section id="panel-resources" class="hidden space-y-4 animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-5">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Daftar Video &amp; Referensi Terstruktur</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Kumpulan materi gratis yang selaras dengan modul latihan harian di atas.</p>
+        </div>
+
+        <div id="resources-container" class="space-y-5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Confirm Reset Modal -->
+  <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-xl space-y-4 animate-fade-in">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h4 class="text-base font-bold text-slate-900">Reset semua progres?</h4>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Semua centang 30 hari, catatan refleksi, dan ceklis evaluasi akan dikosongkan. Sebaiknya ekspor JSON terlebih dulu bila ingin cadangan.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Batal</button>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition">Ya, Reset Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg toast-enter"></div>
+
+  <script>
+    const STORAGE_KEY = 'speaking_lab_30_v1';
+
+    const WEEKS_META = {
+      1: { title: 'Minggu 1', subtitle: 'Fondasi Vokal & Anti Belibet', color: 'teal', days: 7 },
+      2: { title: 'Minggu 2', subtitle: 'Tempo, Jeda & Anti Nge-blank', color: 'indigo', days: 7 },
+      3: { title: 'Minggu 3', subtitle: 'Presentasi, Rapat & Seminar', color: 'blue', days: 7 },
+      4: { title: 'Minggu 4', subtitle: 'Motivasi, Konten & Evaluasi', color: 'amber', days: 9 }
+    };
+
+    const CURRICULUM = [
+      // Minggu 1: Fondasi Vokal & Anti Belibet (Hari 1-7)
+      { day: 1, week: 1, tag: 'Olah Vokal', duration: 15, title: 'Baseline Rekaman & Napas Perut Dasar', task: 'Rekam suara 60 detik memperkenalkan diri secara natural (sebagai patokan awal). Lalu latih napas diafragma: tangan di perut, tarik lewat hidung 4 detik (perut mengembang), hembuskan perlahan lewat mulut 6 detik × 10 kali.' },
+      { day: 2, week: 1, tag: 'Artikulasi', duration: 15, title: 'Pemanasan Otot Wajah & A-I-U-E-O', task: 'Lakukan senam wajah (lion face & mengunyah tanpa suara) selama 3 menit. Ucapkan vokal A-I-U-E-O dengan bukaan mulut penuh dan jelas, lalu baca 1 paragraf berita dengan tempo lambat.' },
+      { day: 3, week: 1, tag: 'Olah Vokal', duration: 15, title: 'Kontrol Napas Saat Bicara Panjang', task: 'Tarik napas perut lalu hitung 1 sampai 20 dengan satu tarikan napas tanpa suara melemah di akhir. Ulangi 5 kali, kemudian baca 3 kalimat panjang secara stabil.' },
+      { day: 4, week: 1, tag: 'Anti Belibet', duration: 15, title: 'Latihan Tongue Twister Pelan ke Cepat', task: 'Latih kalimat sulit (mis. "Kuku kaki kakekku kaku-kaku" dan "Satu sate tujuh tusuk") pelan dulu sampai artikulasi tajam, baru naikkan kecepatan bertahap tanpa menelan suku kata.' },
+      { day: 5, week: 1, tag: 'Olah Vokal', duration: 15, title: 'Resonansi Suara Anti Cempreng', task: 'Lakukan humming (gumaman "mmm...") 2 menit sambil rasakan getaran di area hidung/pipi. Lanjutkan membaca 1 artikel pendek sambil menjaga suara tetap bulat dan rileks.' },
+      { day: 6, week: 1, tag: 'Intonasi', duration: 15, title: 'Latihan Penekanan Kata (Stressing)', task: 'Ambil 1 kalimat (mis. "Kita harus selesai minggu ini"). Ucapkan 4 kali dengan menekankan kata yang berbeda tiap kali, rasakan perubahan maknanya.' },
+      { day: 7, week: 1, tag: 'Evaluasi', duration: 15, title: 'Rekam Ulang & Bandingkan Hari ke-1', task: 'Rekam ulang perkenalan diri 60 detik yang sama seperti Hari ke-1. Putar bergantian dan catat 2 peningkatan yang sudah terdengar (kejelasan, napas, atau ketenangan).' },
+
+      // Minggu 2: Tempo, Jeda & Anti Nge-blank (Hari 8-14)
+      { day: 8, week: 2, tag: 'Tempo', duration: 15, title: 'Kontrol Kecepatan Bicara (Speed)', task: 'Baca 1 teks selama 1 menit dalam 3 versi: terlalu cepat, terlalu lambat, dan sedang (nyaman didengar). Latih transisi tempo di kalimat yang berbeda.' },
+      { day: 9, week: 2, tag: 'Jeda', duration: 15, title: 'Ganti Filler Words dengan Jeda 2 Detik', task: 'Ceritakan aktivitasmu kemarin selama 60 detik. Setiap kali ingin bilang "ee..", "hmm..", atau "apa namanya..", berhenti diam 2 detik sambil tarik napas tenang.' },
+      { day: 10, week: 2, tag: 'Anti Blank', duration: 15, title: 'Latihan 1 Menit Topik Acak (PREP)', task: 'Pilih 2 benda di sekitarmu atau 2 topik acak. Bicara 60 detik per topik memakai pola PREP: Point → Reason → Example → Point.' },
+      { day: 11, week: 2, tag: 'Anti Blank', duration: 15, title: 'Pola Statement–Bukti–Penutup (SBP)', task: 'Jawab 3 pertanyaan opini sederhana (mis. "Kenapa olahraga pagi penting?") langsung dengan kalimat inti (Statement), beri 1 contoh/data (Bukti), lalu tutup 1 kalimat tegas.' },
+      { day: 12, week: 2, tag: 'Intonasi', duration: 15, title: 'Membaca dengan Gelombang Nada', task: 'Baca 1 halaman buku atau artikel seperti sedang bercerita ke teman. Pastikan suara tidak datar: naikkan energi di pembuka, turunkan sedikit saat menyampaikan poin serius.' },
+      { day: 13, week: 2, tag: 'Anti Blank', duration: 15, title: 'Simulasi Menjawab Pertanyaan Dadakan', task: 'Tulis 5 pertanyaan kerja/umum. Ambil satu per satu secara acak, beri jeda 3 detik untuk merangkum pikiran, lalu jawab maksimal 45 detik dengan struktur jelas.' },
+      { day: 14, week: 2, tag: 'Evaluasi', duration: 15, title: 'Audit Filler Words & Tempo', task: 'Rekam video/audio 90 detik membahas 1 topik yang kamu kuasai tanpa naskah. Hitung berapa kali filler words muncul dan tandai bagian mana yang terlalu cepat.' },
+
+      // Minggu 3: Presentasi Kantor, Rapat & Seminar (Hari 15-21)
+      { day: 15, week: 3, tag: 'Presentasi', duration: 20, title: 'Membuka Presentasi 30 Detik Pertama', task: 'Siapkan 1 topik kerja nyata. Latih 2 versi pembuka presentasi 30 detik: versi pertanyaan ke audiens dan versi fakta mengejutkan. Rekam dan pilih yang paling menarik.' },
+      { day: 16, week: 3, tag: 'Mimpin Rapat', duration: 15, title: 'Membuka Rapat & Menetapkan Agenda', task: 'Simulasikan membuka rapat 60 detik: salam singkat, tujuan rapat hari ini, batas waktu, dan hasil akhir yang diharapkan (keputusan apa yang harus diambil).' },
+      { day: 17, week: 3, tag: 'Presentasi', duration: 20, title: 'Ringkasan Laporan dalam 60 Detik', task: 'Ambil 1 slide/data kerja sungguhan. Sampaikan intinya dalam 60 detik tanpa membaca slide kata demi kata. Fokus pada insight dan rekomendasi tindakan.' },
+      { day: 18, week: 3, tag: 'Mimpin Rapat', duration: 15, title: 'Kalimat Transisi & Menjaga Fokus Rapat', task: 'Latih 3 kalimat tegas tapi sopan: (1) mengembalikan diskusi yang melebar, (2) meminta pendapat anggota yang diam, (3) mengunci keputusan beserta PIC dan tenggat waktu.' },
+      { day: 19, week: 3, tag: 'Seminar', duration: 20, title: 'Merangkai Kerangka Hook – 3 Poin – CTA', task: 'Susun 1 materi mini seminar berdurasi 3 menit dengan 1 Hook kuat, 3 poin bernomor jelas, dan 1 Call to Action. Latih membawakannya sambil berdiri.' },
+      { day: 20, week: 3, tag: 'Seminar', duration: 20, title: 'Transisi Antar Slide & Menjawab Q&A', task: 'Latih menghubungkan Poin 1 ke Poin 2 ke Poin 3 dengan kalimat jembatan yang halus. Tambahkan 2 simulasi menjawab pertanyaan kritis dari peserta secara tenang.' },
+      { day: 21, week: 3, tag: 'Evaluasi', duration: 20, title: 'Simulasi Mini Presentasi / Seminar 3 Menit', task: 'Rekam video berdiri membawakan presentasi atau materi mini 3 menit penuh. Tinjau postur bahu, gerakan tangan, kontak mata imajiner, dan ketegasan penutup.' },
+
+      // Minggu 4: Motivasi, Storytelling, Konten & Konsolidasi (Hari 22-30)
+      { day: 22, week: 4, tag: 'Motivasi', duration: 15, title: 'Menyusun 1 Cerita Pengalaman Pribadi', task: 'Pilih 1 pengalaman nyata (kegagalan/titik balik). Susun dalam 3 bagian: situasi/masalah → momen perubahan → pesan yang relevan untuk pendengar.' },
+      { day: 23, week: 4, tag: 'Motivasi', duration: 15, title: 'Dinamika Volume & Jeda Dramatis', task: 'Bawakan cerita Hari ke-22 secara lisan. Sengaja pelankan volume dan beri jeda 2 detik tepat sebelum pesan inti agar pendengar merasa ikut masuk ke cerita.' },
+      { day: 24, week: 4, tag: 'Konten Video', duration: 15, title: 'Latihan Tatap Lensa Kamera HP', task: 'Pasang HP sejajar mata. Bicara 45 detik langsung ke lensa (bukan ke layar wajah sendiri) membagikan 1 tips singkat yang kamu kuasai. Ulangi sampai terasa rileks.' },
+      { day: 25, week: 4, tag: 'Konten Video', duration: 15, title: 'Hook 3 Detik Pertama yang Menghentikan Scroll', task: 'Tulis dan rekam 3 variasi kalimat pembuka (hook) berdurasi 3–5 detik untuk topik yang sama: pertanyaan relevan, pernyataan kontras, dan masalah umum.' },
+      { day: 26, week: 4, tag: 'Konten Video', duration: 20, title: 'Rekam 1 Video Vertikal 60 Detik Tanpa Skrip', task: 'Gunakan hanya 3 bullet point kecil di samping kamera. Rekam video edukasi atau tips 60 detik secara mengalir tanpa menghafal kata per kata.' },
+      { day: 27, week: 4, tag: 'Non-Verbal', duration: 15, title: 'Ekspresi Wajah & Gestur Tangan Terbuka', task: 'Tonton video Hari ke-26 dalam mode mute (tanpa suara). Pastikan alis, senyum, anggukan, dan gestur tangan mendukung energi pesan—tidak kaku di saku atau bersedekap.' },
+      { day: 28, week: 4, tag: 'Motivasi', duration: 20, title: 'Bawakan Pesan Motivasi 2 Menit Penuh', task: 'Gabungkan napas perut, dinamika suara, jeda, dan gestur untuk membawakan 1 pesan motivasi 2 menit yang cocok untuk tim kerja atau komunitas.' },
+      { day: 29, week: 4, tag: 'Simulasi', duration: 20, title: 'Tantangan 3 Gaya dalam 1 Sesi', task: 'Bawakan 1 topik yang sama dengan 3 gaya berbeda masing-masing 45 detik: (1) gaya rapat kerja yang ringkas, (2) gaya seminar yang rapi, dan (3) gaya konten yang santai.' },
+      { day: 30, week: 4, tag: 'Evaluasi', duration: 20, title: 'Rekaman Final & Perbandingan Hari ke-1', task: 'Rekam 1 video 90 detik merangkum apa yang paling berubah dari cara bicaramu selama 30 hari ini. Bandingkan dengan Hari ke-1 dan rayakan progresmu!' }
+    ];
+
+    const EVAL_ITEMS = [
+      { id: 'e1', mode: 'audio', label: 'Artikulasi A-I-U-E-O jelas, tidak belibet atau menggumam' },
+      { id: 'e2', mode: 'audio', label: 'Kecepatan bicara pas, tidak terburu-buru' },
+      { id: 'e3', mode: 'audio', label: 'Filler words ("ee", "hmm", "gitu") terkendali & diganti jeda' },
+      { id: 'e4', mode: 'audio', label: 'Ada variasi intonasi & penekanan kata penting (tidak datar)' },
+      { id: 'e5', mode: 'audio', label: 'Napas stabil sampai akhir kalimat tanpa ngos-ngosan' },
+      { id: 'e6', mode: 'mute', label: 'Bahu rileks & postur tubuh tegak percaya diri' },
+      { id: 'e7', mode: 'mute', label: 'Kontak mata fokus ke lensa / audiens (tidak sering melirik)' },
+      { id: 'e8', mode: 'mute', label: 'Gestur tangan natural dan memperkuat poin bicara' },
+      { id: 'e9', mode: 'mute', label: 'Ekspresi wajah sesuai dengan emosi pesan yang dibawakan' },
+      { id: 'e10', mode: 'mute', label: 'Pembuka 30 detik & penutup terlihat tegas dan meyakinkan' }
+    ];
+
+    const RESOURCES = [
+      {
+        group: 'Tahap 1 — Olah Vokal, Artikulasi & Anti Belibet',
+        items: [
+          { title: 'Ngobrol Lebih Asik Dengan Artikulasi Yang Baik', source: 'Ngobrol Sama Alya (YouTube)', url: 'https://www.youtube.com/watch?v=h54b4CCIdv4' },
+          { title: 'Tips Melatih Artikulasi dan Intonasi Ketika Berbicara', source: 'Selyanggrainii (YouTube)', url: 'https://www.youtube.com/watch?v=cN9pGEhfSfA' },
+          { title: 'Belajar Artikulasi (Teknik Public Speaking)', source: 'Ray Bercerita (YouTube)', url: 'https://www.youtube.com/watch?v=NXLE_clKCtU' }
+        ]
+      },
+      {
+        group: 'Tahap 2 — Pernapasan Diafragma, Intonasi & Tempo',
+        items: [
+          { title: 'Cara Tepat Nafas Perut Agar Suara Kuat Dan Stabil', source: 'VokalPlus by Indra Aziz (YouTube)', url: 'https://www.youtube.com/watch?v=dbmVmnsV_n0' },
+          { title: 'Teknik Vocal dalam Public Speaking', source: 'Maya Rachma (YouTube)', url: 'https://www.youtube.com/watch?v=-2NnNomW68k' },
+          { title: 'Olah Napas Sebelum Tampil (Suara Anti Cempreng)', source: 'Rizqiani Putri (YouTube)', url: 'https://www.youtube.com/watch?v=Sr6ma78juwo' }
+        ]
+      },
+      {
+        group: 'Tahap 3 — Anti Nge-blank, Grogi & Non-Verbal',
+        items: [
+          { title: 'Latihan 1 Menit Sembuhkan Kebiasaan Ngeblank', source: 'Jason Stanley Unscripted (YouTube)', url: 'https://www.youtube.com/watch?v=TTf9XJUBgPk' },
+          { title: 'Pola Pertama SBP (Statement, Bukti, Penutup)', source: 'Riko Abu Alfatih (YouTube)', url: 'https://www.youtube.com/watch?v=CapOTVvjySA' },
+          { title: '1001 Cara Menghilangkan Nervous Public Speaking', source: 'Maya Rachma (YouTube)', url: 'https://www.youtube.com/watch?v=U2HG8MQEJvM' },
+          { title: 'Teknik Visual (Non-Verbal) dalam Public Speaking', source: 'Maya Rachma (YouTube)', url: 'https://www.youtube.com/watch?v=P3qHcC-wxmQ' }
+        ]
+      },
+      {
+        group: 'Tahap 4 — Presentasi, Seminar & Bicara Depan Kamera',
+        items: [
+          { title: 'Teknik Membuka Presentasi dengan Menarik', source: 'PRESENTA (YouTube)', url: 'https://www.youtube.com/watch?v=_OWPjtGZquE' },
+          { title: 'Bikin Semua Presentasi Jadi Seru!', source: 'Sherly Annavita Rahmi (YouTube)', url: 'https://www.youtube.com/watch?v=zgKjAvmdY5o' },
+          { title: '5 Tips Berbicara Public Speaking di Depan Kamera Bagi Pemula', source: 'Teknobie (YouTube)', url: 'https://www.youtube.com/watch?v=tGVqVl2IuD0' }
+        ]
+      },
+      {
+        group: 'Literatur, Buku & Artikel Rujukan',
+        items: [
+          { title: 'Bicara Itu Ada Seninya — Oh Su Hyang (Ringkasan & Bab)', source: 'Wikipedia Bahasa Indonesia', url: 'https://id.wikipedia.org/wiki/Bicara_Itu_Ada_Seninya' },
+          { title: 'Review Buku: Bicara Itu Ada Seninya', source: 'Gramedia Blog', url: 'https://www.gramedia.com/best-seller/review-buku-bicara-itu-ada-seninya/' },
+          { title: 'Semua Bisa Jadi MC, Asal Tahu Caranya! — Maya Rachmawaty', source: 'Google Play Books (E-book)', url: 'https://play.google.com/store/books/details/Maya_Rachmawaty_S_Pt_M_Sc_Semua_Bisa_Jadi_MC_Asal?id=zGyVEQAAQBAJ&hl=en_GB' },
+          { title: 'Teknik Kreatif Menyajikan Presentasi Memukau — Muhammad Noer', source: 'PRESENTA (Panduan & Buku)', url: 'https://www.presentasi.net/buku/' },
+          { title: 'The Art of Public Speaking — Dale Carnegie', source: 'Buku Klasik (Rujukan Dasar Public Speaking)', url: null },
+          { title: 'The Art of Public Speaking (13th ed.) — Stephen E. Lucas', source: 'Buku Teks Akademik (Rujukan Komunikasi)', url: null }
+        ]
+      },
+      {
+        group: 'Podcast & Komunitas Latihan',
+        items: [
+          { title: 'Think Fast, Talk Smart: The Podcast', source: 'Stanford GSB (YouTube Playlist)', url: 'https://www.youtube.com/playlist?list=PLxq_lXOUlvQDgCVFj9L79kqJybW0k6OaB' },
+          { title: 'Public Speaking Tips (Panduan Tertulis Gratis)', source: 'Toastmasters International', url: 'https://www.toastmasters.org/resources/public-speaking-tips' },
+          { title: 'Jakarta Bahasa Toastmasters (JaBaT)', source: 'Komunitas Latihan Bahasa Indonesia', url: 'https://jakartabahasa.toastmastersclubs.org/' }
+        ]
+      }
+    ];
+
+    const TAG_STYLES = {
+      'Olah Vokal': 'bg-teal-50 text-teal-700 border-teal-100',
+      'Artikulasi': 'bg-cyan-50 text-cyan-700 border-cyan-100',
+      'Anti Belibet': 'bg-sky-50 text-sky-700 border-sky-100',
+      'Intonasi': 'bg-indigo-50 text-indigo-700 border-indigo-100',
+      'Tempo': 'bg-violet-50 text-violet-700 border-violet-100',
+      'Jeda': 'bg-purple-50 text-purple-700 border-purple-100',
+      'Anti Blank': 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-100',
+      'Presentasi': 'bg-blue-50 text-blue-700 border-blue-100',
+      'Mimpin Rapat': 'bg-emerald-50 text-emerald-700 border-emerald-100',
+      'Seminar': 'bg-indigo-50 text-indigo-700 border-indigo-100',
+      'Motivasi': 'bg-amber-50 text-amber-700 border-amber-100',
+      'Konten Video': 'bg-rose-50 text-rose-700 border-rose-100',
+      'Non-Verbal': 'bg-orange-50 text-orange-700 border-orange-100',
+      'Simulasi': 'bg-slate-100 text-slate-700 border-slate-200',
+      'Evaluasi': 'bg-slate-900 text-white border-slate-900'
+    };
+
+    const DAY_LINKS = {
+      1: { label: 'Video: Napas Perut (VokalPlus)', url: 'https://www.youtube.com/watch?v=dbmVmnsV_n0', icon: 'youtube' },
+      2: { label: 'Video: Latihan Artikulasi (Alya)', url: 'https://www.youtube.com/watch?v=h54b4CCIdv4', icon: 'youtube' },
+      3: { label: 'Video: Olah Napas Anti Cempreng', url: 'https://www.youtube.com/watch?v=Sr6ma78juwo', icon: 'youtube' },
+      4: { label: 'Video: Belajar Artikulasi', url: 'https://www.youtube.com/watch?v=NXLE_clKCtU', icon: 'youtube' },
+      5: { label: 'Video: Teknik Vokal Public Speaking', url: 'https://www.youtube.com/watch?v=-2NnNomW68k', icon: 'youtube' },
+      6: { label: 'Video: Artikulasi & Intonasi', url: 'https://www.youtube.com/watch?v=cN9pGEhfSfA', icon: 'youtube' },
+      7: { label: 'Panduan: Toastmasters Tips', url: 'https://www.toastmasters.org/resources/public-speaking-tips', icon: 'book-open' },
+      8: { label: 'Video: Teknik Vokal & Tempo', url: 'https://www.youtube.com/watch?v=-2NnNomW68k', icon: 'youtube' },
+      9: { label: 'Podcast: Think Fast, Talk Smart', url: 'https://www.youtube.com/playlist?list=PLxq_lXOUlvQDgCVFj9L79kqJybW0k6OaB', icon: 'headphones' },
+      10: { label: 'Video: Anti Ngeblank 1 Menit', url: 'https://www.youtube.com/watch?v=TTf9XJUBgPk', icon: 'youtube' },
+      11: { label: 'Video: Pola Bicara SBP', url: 'https://www.youtube.com/watch?v=CapOTVvjySA', icon: 'youtube' },
+      12: { label: 'Video: Tips Intonasi Bicara', url: 'https://www.youtube.com/watch?v=cN9pGEhfSfA', icon: 'youtube' },
+      13: { label: 'Video: Atasi Nervous & Q&A', url: 'https://www.youtube.com/watch?v=U2HG8MQEJvM', icon: 'youtube' },
+      15: { label: 'Video: Membuka Presentasi Menarik', url: 'https://www.youtube.com/watch?v=_OWPjtGZquE', icon: 'youtube' },
+      17: { label: 'Buku: Presentasi Memukau (PRESENTA)', url: 'https://www.presentasi.net/buku/', icon: 'book-open' },
+      19: { label: 'Video: Bikin Presentasi Jadi Seru', url: 'https://www.youtube.com/watch?v=zgKjAvmdY5o', icon: 'youtube' },
+      21: { label: 'Komunitas: Jakarta Bahasa Toastmasters', url: 'https://jakartabahasa.toastmastersclubs.org/', icon: 'users' },
+      22: { label: 'Literatur: Bicara Itu Ada Seninya', url: 'https://www.gramedia.com/best-seller/review-buku-bicara-itu-ada-seninya/', icon: 'book-open' },
+      24: { label: 'Video: 5 Tips Bicara Depan Kamera', url: 'https://www.youtube.com/watch?v=tGVqVl2IuD0', icon: 'youtube' },
+      26: { label: 'Video: 5 Tips Bicara Depan Kamera', url: 'https://www.youtube.com/watch?v=tGVqVl2IuD0', icon: 'youtube' },
+      27: { label: 'Video: Teknik Visual Non-Verbal', url: 'https://www.youtube.com/watch?v=P3qHcC-wxmQ', icon: 'youtube' }
+    };
+
+    // State
+    let state = {
+      completed: {}, // { "1": true, ... }
+      notes: {},     // { "1": "text", ... }
+      evalDone: {},  // { "e1": true, ... }
+      openNotes: {}  // transient UI state
+    };
+
+    let currentMainTab = 'tracker';
+    let currentWeekFilter = 'all';
+    let hideDone = false;
+
+    // Timer state
+    let timerPresetSec = 900;
+    let timerRemainingSec = 900;
+    let timerInterval = null;
+    let soundEnabled = true;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.completed = parsed.completed && typeof parsed.completed === 'object' ? parsed.completed : {};
+          state.notes = parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {};
+          state.evalDone = parsed.evalDone && typeof parsed.evalDone === 'object' ? parsed.evalDone : {};
+        }
+      } catch (e) {
+        // Fallback in-memory only
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completed: state.completed,
+          notes: state.notes,
+          evalDone: state.evalDone
+        }));
+      } catch (e) {
+        // Ignore storage errors inside restricted contexts
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function calcStats() {
+      let doneCount = 0;
+      let totalMinutes = 0;
+      CURRICULUM.forEach(item => {
+        if (state.completed[item.day]) {
+          doneCount++;
+          totalMinutes += item.duration;
+        }
+      });
+
+      // Best current contiguous streak ending at highest completed day or from day 1
+      let maxStreak = 0;
+      let run = 0;
+      for (let d = 1; d <= 30; d++) {
+        if (state.completed[d]) {
+          run++;
+          if (run > maxStreak) maxStreak = run;
+        } else {
+          run = 0;
+        }
+      }
+
+      const percent = Math.round((doneCount / CURRICULUM.length) * 100);
+      return { doneCount, totalMinutes, maxStreak, percent };
+    }
+
+    function renderStats() {
+      const { doneCount, totalMinutes, maxStreak, percent } = calcStats();
+      document.getElementById('stat-percent').textContent = percent + '%';
+      document.getElementById('progress-bar').style.width = percent + '%';
+      document.getElementById('stat-completed').textContent = doneCount + '/30';
+      document.getElementById('stat-streak').textContent = String(maxStreak);
+      document.getElementById('stat-minutes').textContent = String(totalMinutes);
+
+      const badge = document.getElementById('badge-status');
+      if (doneCount === 0) {
+        badge.textContent = 'Siap Mulai';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600';
+      } else if (doneCount === 30) {
+        badge.textContent = 'Tuntas 30 Hari!';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+      } else if (doneCount >= 15) {
+        badge.textContent = 'Setengah Jalan!';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800';
+      } else {
+        badge.textContent = 'Sedang Berjalan';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+      }
+    }
+
+    function renderWeekSummary() {
+      const grid = document.getElementById('week-summary-grid');
+      const weeks = [1, 2, 3, 4];
+      grid.innerHTML = weeks.map(w => {
+        const meta = WEEKS_META[w];
+        const items = CURRICULUM.filter(i => i.week === w);
+        const done = items.filter(i => state.completed[i.day]).length;
+        const pct = Math.round((done / items.length) * 100);
+        const active = String(w) === String(currentWeekFilter);
+        return `
+          <button type="button" data-quick-week="${w}"
+            class="text-left rounded-xl border p-3 transition ${active ? 'border-teal-500 bg-teal-50/40 ring-1 ring-teal-500' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900">${meta.title}</span>
+              <span class="text-[11px] font-semibold text-teal-700">${done}/${items.length}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">${meta.subtitle}</p>
+            <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
+              <div class="bg-teal-500 h-full rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-quick-week]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const w = btn.getAttribute('data-quick-week');
+          currentWeekFilter = currentWeekFilter === w ? 'all' : w;
+          updateFilterButtons();
+          renderWeekSummary();
+          renderDays();
+        });
+      });
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.week-filter').forEach(btn => {
+        const val = btn.getAttribute('data-week-filter');
+        if (val === String(currentWeekFilter)) {
+          btn.className = 'week-filter whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'week-filter whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition';
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderDays() {
+      const container = document.getElementById('days-container');
+      let list = CURRICULUM;
+      if (currentWeekFilter !== 'all') {
+        list = list.filter(i => String(i.week) === String(currentWeekFilter));
+      }
+      if (hideDone) {
+        list = list.filter(i => !state.completed[i.day]);
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+            <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="party-popper" class="w-6 h-6"></i>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900">Semua latihan di filter ini sudah selesai!</h4>
+            <p class="text-xs text-slate-500 mt-1">Matikan opsi "Sembunyikan yang selesai" untuk meninjau ulang atau membaca catatanmu.</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const isDone = Boolean(state.completed[item.day]);
+        const noteText = state.notes[item.day] || '';
+        const isOpen = Boolean(state.openNotes[item.day]);
+        const tagClass = TAG_STYLES[item.tag] || 'bg-slate-100 text-slate-700 border-slate-200';
+        const hasNote = noteText.trim().length > 0;
+
+        return `
+          <article class="bg-white rounded-2xl border transition ${isDone ? 'border-teal-200 bg-teal-50/20' : 'border-slate-200/80 hover:border-slate-300'} shadow-sm">
+            <div class="p-4 sm:p-5 flex items-start gap-3.5">
+              <div class="pt-0.5 shrink-0">
+                <input type="checkbox" id="day-check-${item.day}" data-day-toggle="${item.day}" class="day-check sr-only" ${isDone ? 'checked' : ''} />
+                <label for="day-check-${item.day}" class="cursor-pointer block" aria-label="Tandai Hari ${item.day} selesai">
+                  <span class="check-box w-6 h-6 rounded-lg border-2 ${isDone ? 'bg-teal-600 border-teal-600' : 'border-slate-300 bg-white hover:border-teal-500'} flex items-center justify-center transition">
+                    <i data-lucide="check" class="check-icon w-4 h-4 text-white transition ${isDone ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}"></i>
+                  </span>
+                </label>
+              </div>
+
+              <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-extrabold ${isDone ? 'text-teal-700' : 'text-slate-900'}">Hari ${item.day}</span>
+                  <span class="text-[11px] font-medium text-slate-400">•</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${tagClass}">${item.tag}</span>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
+                    <i data-lucide="clock" class="w-3 h-3"></i>${item.duration} mnt
+                  </span>
+                </div>
+
+                <div>
+                  <h4 class="text-sm sm:text-base font-bold ${isDone ? 'line-through text-slate-500' : 'text-slate-900'}">${item.title}</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${item.task}</p>
+                </div>
+
+                <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <button type="button" data-note-toggle="${item.day}"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium ${hasNote ? 'text-teal-700' : 'text-slate-500 hover:text-slate-800'} transition">
+                    <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i>
+                    <span>${hasNote ? 'Catatan Refleksi (tersimpan)' : 'Tambah Catatan Refleksi'}</span>
+                  </button>
+                  ${DAY_LINKS[item.day] ? `
+                    <a href="${DAY_LINKS[item.day].url}" target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200/70 px-2.5 py-1 rounded-lg transition">
+                      <i data-lucide="${DAY_LINKS[item.day].icon}" class="w-3.5 h-3.5"></i>
+                      <span>${DAY_LINKS[item.day].label}</span>
+                      <i data-lucide="external-link" class="w-3 h-3 opacity-70"></i>
+                    </a>
+                  ` : ''}
+                </div>
+
+                ${isOpen ? `
+                  <div class="pt-2 animate-fade-in">
+                    <textarea data-note-input="${item.day}" rows="2"
+                      placeholder="Contoh: masih sering bilang 'ee..' di detik ke-30, besok harus lebih banyak jeda..."
+                      class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition">${escapeHtml(noteText)}</textarea>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-day-toggle]').forEach(el => {
+        el.addEventListener('change', () => {
+          const day = el.getAttribute('data-day-toggle');
+          if (el.checked) {
+            state.completed[day] = true;
+            showToast(`Hari ${day} ditandai selesai!`);
+          } else {
+            delete state.completed[day];
+          }
+          saveState();
+          renderStats();
+          renderWeekSummary();
+          renderDays();
+        });
+      });
+
+      container.querySelectorAll('[data-note-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const day = btn.getAttribute('data-note-toggle');
+          state.openNotes[day] = !state.openNotes[day];
+          renderDays();
+          if (state.openNotes[day]) {
+            const ta = container.querySelector(`[data-note-input="${day}"]`);
+            if (ta) ta.focus();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-note-input]').forEach(ta => {
+        ta.addEventListener('input', () => {
+          const day = ta.getAttribute('data-note-input');
+          state.notes[day] = ta.value;
+          saveState();
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderEvalChecklist() {
+      const container = document.getElementById('eval-checklist');
+      container.innerHTML = EVAL_ITEMS.map(item => {
+        const checked = Boolean(state.evalDone[item.id]);
+        const badge = item.mode === 'audio'
+          ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 shrink-0">Audio</span>'
+          : '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 shrink-0">Mute</span>';
+        return `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${checked ? 'border-teal-300 bg-teal-50/40' : 'border-slate-200 hover:bg-slate-50'}">
+            <input type="checkbox" data-eval-id="${item.id}" class="mt-0.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500" ${checked ? 'checked' : ''} />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 mb-0.5">${badge}</div>
+              <span class="text-xs text-slate-700 leading-snug ${checked ? 'line-through text-slate-400' : ''}">${item.label}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-eval-id]').forEach(el => {
+        el.addEventListener('change', () => {
+          const id = el.getAttribute('data-eval-id');
+          if (el.checked) state.evalDone[id] = true;
+          else delete state.evalDone[id];
+          saveState();
+          renderEvalChecklist();
+        });
+      });
+    }
+
+    function renderResources() {
+      const container = document.getElementById('resources-container');
+      container.innerHTML = RESOURCES.map(section => `
+        <div class="space-y-2.5">
+          <h4 class="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wide">${section.group}</h4>
+          <div class="grid gap-2.5 sm:grid-cols-2">
+            ${section.items.map(res => res.url ? `
+              <a href="${res.url}" target="_blank" rel="noopener noreferrer"
+                class="group flex items-start justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-teal-300 hover:shadow-sm transition">
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-semibold text-slate-900 group-hover:text-teal-700 transition leading-snug">${res.title}</div>
+                  <div class="text-[11px] text-slate-500 mt-1">${res.source}</div>
+                </div>
+                <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-teal-600 shrink-0 mt-0.5"></i>
+              </a>
+            ` : `
+              <div class="flex items-start justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">${res.title}</div>
+                  <div class="text-[11px] text-slate-500 mt-1">${res.source}</div>
+                </div>
+                <i data-lucide="book-open" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Timer helpers
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timer-display').textContent = formatTime(timerRemainingSec);
+      const label = document.getElementById('timer-toggle-label');
+      const btn = document.getElementById('btn-timer-toggle');
+      if (timerInterval) {
+        label.textContent = 'Jeda';
+        btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-lg transition shadow-sm';
+        btn.querySelector('svg, i')?.setAttribute('data-lucide', 'pause');
+      } else {
+        label.textContent = timerRemainingSec === 0 ? 'Ulangi' : 'Mulai';
+        btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition shadow-sm';
+        btn.querySelector('svg, i')?.setAttribute('data-lucide', 'play');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const freqs = [523.25, 659.25, 783.99];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.4);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.42);
+        });
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      updateTimerUI();
+    }
+
+    // Bind global UI events
+    function initEvents() {
+      // Main tabs
+      document.querySelectorAll('.main-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-main-tab');
+          currentMainTab = target;
+          document.querySelectorAll('.main-tab').forEach(t => {
+            if (t.getAttribute('data-main-tab') === target) {
+              t.className = 'main-tab flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+            } else {
+              t.className = 'main-tab flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+            }
+          });
+          document.getElementById('panel-tracker').classList.toggle('hidden', target !== 'tracker');
+          document.getElementById('panel-guide').classList.toggle('hidden', target !== 'guide');
+          document.getElementById('panel-resources').classList.toggle('hidden', target !== 'resources');
+        });
+      });
+
+      // Week filter pills
+      document.querySelectorAll('.week-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentWeekFilter = btn.getAttribute('data-week-filter');
+          updateFilterButtons();
+          renderWeekSummary();
+          renderDays();
+        });
+      });
+
+      // Hide done toggle
+      document.getElementById('toggle-hide-done').addEventListener('change', e => {
+        hideDone = e.target.checked;
+        renderDays();
+      });
+
+      // Clear eval checklist
+      document.getElementById('btn-clear-eval').addEventListener('click', () => {
+        state.evalDone = {};
+        saveState();
+        renderEvalChecklist();
+        showToast('Ceklis evaluasi dibersihkan.');
+      });
+
+      // Timer presets
+      document.querySelectorAll('.timer-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopTimer();
+          timerPresetSec = parseInt(btn.getAttribute('data-timer-preset'), 10);
+          timerRemainingSec = timerPresetSec;
+          document.querySelectorAll('.timer-preset').forEach(b => {
+            b.className = 'timer-preset px-2 py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition';
+          });
+          btn.className = 'timer-preset px-2 py-1 text-[11px] font-medium rounded-md bg-white text-teal-700 shadow-sm transition';
+          updateTimerUI();
+        });
+      });
+
+      document.getElementById('btn-timer-toggle').addEventListener('click', () => {
+        if (timerInterval) {
+          stopTimer();
+          return;
+        }
+        if (timerRemainingSec === 0) timerRemainingSec = timerPresetSec;
+        timerInterval = setInterval(() => {
+          if (timerRemainingSec > 0) {
+            timerRemainingSec--;
+            document.getElementById('timer-display').textContent = formatTime(timerRemainingSec);
+            if (timerRemainingSec === 0) {
+              stopTimer();
+              playChime();
+              showToast('Waktu latihan selesai!');
+            }
+          }
+        }, 1000);
+        updateTimerUI();
+      });
+
+      document.getElementById('btn-timer-reset').addEventListener('click', () => {
+        stopTimer();
+        timerRemainingSec = timerPresetSec;
+        updateTimerUI();
+      });
+
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        const btn = document.getElementById('btn-sound-toggle');
+        const icon = document.getElementById('sound-icon');
+        if (soundEnabled) {
+          btn.className = 'p-2 text-teal-600 hover:bg-teal-50 rounded-lg transition';
+          icon.setAttribute('data-lucide', 'volume-2');
+          showToast('Suara timer diaktifkan');
+        } else {
+          btn.className = 'p-2 text-slate-400 hover:bg-slate-100 rounded-lg transition';
+          icon.setAttribute('data-lucide', 'volume-x');
+          showToast('Suara timer dibisukan');
+        }
+        if (window.lucide) lucide.createIcons();
+      });
+
+      // Export JSON
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const dataStr = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          completed: state.completed,
+          notes: state.notes,
+          evalDone: state.evalDone
+        }, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'progres-public-speaking-30hari.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Progres berhasil diekspor ke JSON.');
+      });
+
+      // Import JSON
+      document.getElementById('btn-import-trigger').addEventListener('click', () => {
+        document.getElementById('file-import').click();
+      });
+
+      document.getElementById('file-import').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            state.completed = parsed.completed && typeof parsed.completed === 'object' ? parsed.completed : {};
+            state.notes = parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {};
+            state.evalDone = parsed.evalDone && typeof parsed.evalDone === 'object' ? parsed.evalDone : {};
+            saveState();
+            renderStats();
+            renderWeekSummary();
+            renderDays();
+            renderEvalChecklist();
+            showToast('Progres berhasil diimpor!');
+          } catch (err) {
+            showToast('File JSON tidak valid.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Reset modal
+      const modal = document.getElementById('modal-reset');
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state.completed = {};
+        state.notes = {};
+        state.evalDone = {};
+        state.openNotes = {};
+        saveState();
+        renderStats();
+        renderWeekSummary();
+        renderDays();
+        renderEvalChecklist();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('Semua progres telah direset.');
+      });
+      modal.addEventListener('click', e => {
+        if (e.target === modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      });
+    }
+
+    // Initialize
+    loadState();
+    renderStats();
+    renderWeekSummary();
+    renderDays();
+    renderEvalChecklist();
+    renderResources();
+    updateTimerUI();
+    initEvents();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
